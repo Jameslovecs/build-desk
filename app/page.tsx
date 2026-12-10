@@ -523,6 +523,20 @@ export default function Home() {
       </div>
     );
   }
+  if (!loaded)
+    return (
+      <div className="loading-screen" role="status">
+        <div className="brand">
+          <span className="brand-mark">
+            <span />
+            <span />
+            <span />
+          </span>
+          Build Desk
+        </div>
+        <p>{t("Opening your workspace…", "正在打开工作区…")}</p>
+      </div>
+    );
   return (
     <div className="app-shell">
       <aside

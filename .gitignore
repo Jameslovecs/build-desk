@@ -43,3 +43,13 @@ yarn-error.log*
 
 # OS metadata
 .DS_Store
+
+# Runner credentials and private local output
+/.build-desk/
+runner.json
+*.runner.json
+*.key
+*.p12
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal

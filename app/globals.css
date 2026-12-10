@@ -541,10 +541,9 @@ nav button.selected svg {
 .list-labels,
 .build-row {
   display: grid;
-  grid-template-columns: minmax(200px, 2.8fr) minmax(100px, 1fr) minmax(
-      120px,
-      1.2fr
-    ) 85px 16px;
+  grid-template-columns:
+    minmax(200px, 2.8fr) minmax(100px, 1fr) minmax(120px, 1.2fr)
+    85px 16px;
   gap: 15px;
   align-items: center;
   padding: 0 21px;
@@ -1948,4 +1947,18 @@ label + label {
   .agent-row small {
     font-size: 12px;
   }
+}
+
+.loading-screen {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  background: #fafbf8;
+}
+.loading-screen p {
+  color: #75816d;
+  font-size: 14px;
 }
