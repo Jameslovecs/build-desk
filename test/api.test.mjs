@@ -351,3 +351,51 @@ test("MCP status uses caller identity and create is idempotent", async () => {
   assert.equal(JSON.parse(own.data.result.content[0].text).tasks.length, 1);
   assert.equal(JSON.parse(other.data.result.content[0].text).tasks.length, 0);
 });
+test("probe-only runner leaves Codex work queued", async () => {
+  const m = await machine();
+  await request(
+    "/api/runner/heartbeat",
+    { capabilities: ["probe"] },
+    null,
+    m.headers,
+  );
+  await task("alice", { mode: "codex" });
+  assert.equal(
+    (await request("/api/runner/claim", {}, null, m.headers)).data.task,
+    null,
+  );
+});
+test("non-object JSON is rejected without an internal error", async () => {
+  assert.equal((await request("/api/tasks", null)).status, 400);
+  assert.equal((await request("/api/machines", [])).status, 400);
+});
+test("artifact upload requires the active lease and download requires the owner", async () => {
+  const m = await machine(),
+    t = await task();
+  const c = (await request("/api/runner/claim", {}, null, m.headers)).data;
+  const upload = (lease) =>
+    handle(
+      new Request(`https://test.local/api/runner/artifact?task=${t.id}`, {
+        method: "POST",
+        headers: { ...m.headers, "X-Build-Lease": lease },
+        body: new Uint8Array([80, 75, 3, 4, 0, 0]),
+      }),
+      env,
+    );
+  assert.equal((await upload("invalid")).status, 409);
+  assert.equal((await upload(c.lease)).status, 200);
+  const response = await handle(
+    new Request(`https://test.local/api/tasks/${t.id}/artifact`, {
+      headers: { "oai-authenticated-user-id": "alice" },
+    }),
+    env,
+  );
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("Content-Type"), "application/zip");
+  assert.equal(
+    (await request(`/api/tasks/${t.id}/artifact`, undefined, "bob")).status,
+    404,
+  );
+  await request(`/api/tasks/${t.id}/cancel`, {});
+  assert.equal((await upload(c.lease)).status, 409);
+});
